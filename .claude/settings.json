@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "mekbits": {
+      "source": {
+        "source": "git",
+        "url": "https://git.mekbits.dk/MekBits/MekBits.Agents.git"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "mekbits@mekbits": true,
+    "azerothcore@mekbits": true
+  }
+}
