@@ -4,7 +4,8 @@
 -- MoP's own pandaren list minus Monk. No Paladin, Warlock, Druid or Death
 -- Knight, as in MoP.
 --
--- Twelve combinations. playercreateinfo decides what the server ACCEPTS; the
+-- Twelve combinations, as masks: race 20 is 1 << 19, class 3 is 1 << 2.
+-- playercreateinfo decides what the server ACCEPTS; the
 -- client's CharBaseInfo.dbc (in the client patch) decides what character
 -- creation OFFERS. They fail separately and silently: offered but not here is
 -- "Character creation failed", here but not offered cannot be chosen.
@@ -14,25 +15,25 @@
 --   Horde    -> Valley of Trials, Durotar (orc), map 1 zone 14
 -- Valley of Trials thereby hosts orcs, trolls and pandaren on one spawn point.
 
-DELETE FROM `playercreateinfo` WHERE `race` IN (20, 21);
+DELETE FROM `playercreateinfo` WHERE `raceMask` IN (524288, 1048576);
 
 INSERT INTO `playercreateinfo`
-  (`race`, `class`, `map`, `zone`, `position_x`, `position_y`, `position_z`, `orientation`)
+  (`raceMask`, `classMask`, `map`, `zone`, `position_x`, `position_y`, `position_z`, `orientation`)
 VALUES
   -- Alliance, Shadowglen: the night elf coordinates
-  (20, 1, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
-  (20, 3, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
-  (20, 4, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
-  (20, 5, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
-  (20, 7, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
-  (20, 8, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
+  (524288, 1, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
+  (524288, 4, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
+  (524288, 8, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
+  (524288, 16, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
+  (524288, 64, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
+  (524288, 128, 1, 141, 10311.3, 832.463, 1326.41, 5.69632),
   -- Horde, Valley of Trials: the orc and troll coordinates
-  (21, 1, 1,  14, -618.518, -4251.67, 38.718, 0),
-  (21, 3, 1,  14, -618.518, -4251.67, 38.718, 0),
-  (21, 4, 1,  14, -618.518, -4251.67, 38.718, 0),
-  (21, 5, 1,  14, -618.518, -4251.67, 38.718, 0),
-  (21, 7, 1,  14, -618.518, -4251.67, 38.718, 0),
-  (21, 8, 1,  14, -618.518, -4251.67, 38.718, 0);
+  (1048576, 1, 1,  14, -618.518, -4251.67, 38.718, 0),
+  (1048576, 4, 1,  14, -618.518, -4251.67, 38.718, 0),
+  (1048576, 8, 1,  14, -618.518, -4251.67, 38.718, 0),
+  (1048576, 16, 1,  14, -618.518, -4251.67, 38.718, 0),
+  (1048576, 64, 1,  14, -618.518, -4251.67, 38.718, 0),
+  (1048576, 128, 1,  14, -618.518, -4251.67, 38.718, 0);
 
 -- --------------------------------------------------------------------------
 -- The action bar is cloned from the source race:
@@ -46,19 +47,19 @@ VALUES
 -- own (modules that add them use generic rows without the food and drink
 -- buttons), while the draenei kit contains 4540 Tough Hunk of Bread and 159
 -- Refreshing Spring Water.
-DELETE FROM `playercreateinfo_action` WHERE `race` IN (20, 21);
+DELETE FROM `playercreateinfo_action` WHERE `raceMask` IN (524288, 1048576);
 
-INSERT INTO `playercreateinfo_action` (`race`, `class`, `button`, `action`, `type`)
-SELECT 20, `class`, `button`, `action`, `type`
-  FROM `playercreateinfo_action` WHERE `race` = 4  AND `class` IN (1,3,4,5);
+INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `action`, `type`)
+SELECT 524288, `classMask`, `button`, `action`, `type`
+  FROM `playercreateinfo_action` WHERE `raceMask` = 8    AND `classMask` IN (1,4,8,16);
 
-INSERT INTO `playercreateinfo_action` (`race`, `class`, `button`, `action`, `type`)
-SELECT 20, `class`, `button`, `action`, `type`
-  FROM `playercreateinfo_action` WHERE `race` = 11 AND `class` IN (7,8);
+INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `action`, `type`)
+SELECT 524288, `classMask`, `button`, `action`, `type`
+  FROM `playercreateinfo_action` WHERE `raceMask` = 1024 AND `classMask` IN (64,128);
 
-INSERT INTO `playercreateinfo_action` (`race`, `class`, `button`, `action`, `type`)
-SELECT 21, `class`, `button`, `action`, `type`
-  FROM `playercreateinfo_action` WHERE `race` = 8  AND `class` IN (1,3,4,5,7,8);
+INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `action`, `type`)
+SELECT 1048576, `classMask`, `button`, `action`, `type`
+  FROM `playercreateinfo_action` WHERE `raceMask` = 128  AND `classMask` IN (1,4,8,16,64,128);
 
 -- Replace the source race's own racial on the bar. A pandaren does not have
 -- 58984 Shadowmeld, 26297 Berserking, 20544 or Gift of the Naaru -- 28880 and
@@ -70,20 +71,20 @@ SELECT 21, `class`, `button`, `action`, `type`
 -- `action` is a plain integer without a foreign key, and the server only
 -- looks it up at character creation.
 UPDATE `playercreateinfo_action` SET `action` = 80004
-  WHERE `race` IN (20, 21) AND `type` = 0
+  WHERE `raceMask` IN (524288, 1048576) AND `type` = 0
     AND `action` IN (58984, 26297, 20544, 28880, 59542, 59543, 59544, 59545, 59547, 59548);
 
 -- 26972 Summon Panda Cub is on the troll rogue bar: a vanity pet no character
 -- is given, so the button would be dead.
 DELETE FROM `playercreateinfo_action`
-  WHERE `race` IN (20, 21) AND `type` = 0 AND `action` = 26972;
+  WHERE `raceMask` IN (524288, 1048576) AND `type` = 0 AND `action` = 26972;
 
 -- Check -- both must return ZERO rows:
 --   SELECT COUNT(*) FROM playercreateinfo_action
---    WHERE race IN (20, 21) AND action IN (58984, 26297, 20544, 26972,
+--    WHERE raceMask IN (524288, 1048576) AND action IN (58984, 26297, 20544, 26972,
 --                                          28880, 59542, 59543, 59544, 59545, 59547, 59548);
---   SELECT class, COUNT(*) FROM playercreateinfo_action
---    WHERE race IN (20, 21) AND action = 80004 GROUP BY race, class HAVING COUNT(*) > 1;
+--   SELECT classMask, COUNT(*) FROM playercreateinfo_action
+--    WHERE raceMask IN (524288, 1048576) AND action = 80004 GROUP BY raceMask, classMask HAVING COUNT(*) > 1;
 --
 -- A combination whose source race has no racial on its bar ends up WITHOUT an
 -- 80004 button (the racial is still in the spellbook). Test for "at most

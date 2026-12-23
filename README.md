@@ -43,6 +43,9 @@ which its update `2026_09_21_05` creates (azerothcore-wotlk and the
 mod-playerbots fork both have it). `30` and `31` write to them; on an older core
 the updater stops at the first of the two.
 
+`03` needs the `raceMask` and `classMask` columns of `playercreateinfo`, from core
+update `2026_12_08_04`. On an older core the updater stops there.
+
 On the next start `Server.log` shows 12 more player create definitions than
 before (`Loaded 74 Player Create Definitions` on an unmodified database), and
 no `not found in DBC` or `wrong teamid`. `chrraces_dbc` is only read at startup.
